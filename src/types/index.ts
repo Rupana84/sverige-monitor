@@ -554,6 +554,8 @@ export interface MapLayers {
   commodityHubs: boolean;
   // Gulf FDI layers
   gulfInvestments: boolean;
+  // Sweden county overlay
+  swedenCounties: boolean;
 }
 
 export interface AIDataCenter {

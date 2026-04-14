@@ -171,6 +171,7 @@ const allLayersEnabled: MapLayers = {
   centralBanks: true,
   commodityHubs: true,
   gulfInvestments: true,
+  swedenCounties: true,
 };
 
 const allLayersDisabled: MapLayers = {
@@ -209,6 +210,7 @@ const allLayersDisabled: MapLayers = {
   centralBanks: false,
   commodityHubs: false,
   gulfInvestments: false,
+  swedenCounties: false,
 };
 
 const SEEDED_NEWS_LOCATIONS: Array<{

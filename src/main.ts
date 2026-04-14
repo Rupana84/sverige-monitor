@@ -6,9 +6,9 @@ import { App } from './App';
 
 // Initialize Sentry error tracking (early as possible)
 Sentry.init({
-  dsn: 'https://afc9a1c85c6ba49f8464a43f8de74ccd@o4509927897890816.ingest.us.sentry.io/4510906342113280',
-  release: `worldmonitor@${__APP_VERSION__}`,
-  environment: location.hostname === 'worldmonitor.app' ? 'production'
+  dsn: '', // Disabled — configure your own Sentry DSN for production
+  release: `sverigemonitor@${__APP_VERSION__}`,
+  environment: location.hostname === 'sverigemonitor.app' ? 'production'
     : location.hostname.includes('vercel.app') ? 'preview'
     : 'development',
   enabled: !location.hostname.startsWith('localhost') && !('__TAURI_INTERNALS__' in window),
@@ -107,13 +107,13 @@ app
 // Beta mode toggle: type `beta=true` / `beta=false` in console
 Object.defineProperty(window, 'beta', {
   get() {
-    const on = localStorage.getItem('worldmonitor-beta-mode') === 'true';
+    const on = localStorage.getItem('sverigemonitor-beta-mode') === 'true';
     console.log(`[Beta] ${on ? 'ON' : 'OFF'}`);
     return on;
   },
   set(v: boolean) {
-    if (v) localStorage.setItem('worldmonitor-beta-mode', 'true');
-    else localStorage.removeItem('worldmonitor-beta-mode');
+    if (v) localStorage.setItem('sverigemonitor-beta-mode', 'true');
+    else localStorage.removeItem('sverigemonitor-beta-mode');
     location.reload();
   },
 });

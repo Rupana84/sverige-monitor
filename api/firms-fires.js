@@ -19,15 +19,18 @@ const SOURCE = 'VIIRS_SNPP_NRT';
 
 // Bounding boxes as west,south,east,north
 const MONITORED_REGIONS = {
+  // Nordic / Sverige Monitor primary regions
+  'Sweden':       { bbox: '10.5,55.2,24.2,69.1' },
+  'Norway':       { bbox: '4.0,57.8,31.2,71.2' },
+  'Finland':      { bbox: '19.0,59.5,31.6,70.1' },
+  'Denmark':      { bbox: '7.7,54.4,15.2,57.8' },
+  'Iceland':      { bbox: '-24.5,63.3,-13.0,66.6' },
+  // Baltic region
+  'Baltic':       { bbox: '20.0,53.5,28.5,60.0' },
+  // Keep key global regions for context
   'Ukraine':      { bbox: '22,44,40,53' },
   'Russia':       { bbox: '20,50,180,82' },
-  'Iran':         { bbox: '44,25,63,40' },
   'Israel/Gaza':  { bbox: '34,29,36,34' },
-  'Syria':        { bbox: '35,32,42,37' },
-  'Taiwan':       { bbox: '119,21,123,26' },
-  'North Korea':  { bbox: '124,37,131,43' },
-  'Saudi Arabia': { bbox: '34,16,56,32' },
-  'Turkey':       { bbox: '26,36,45,42' },
 };
 
 // Map VIIRS confidence letters to numeric

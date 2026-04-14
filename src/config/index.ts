@@ -1,8 +1,8 @@
 // Configuration exports
 // For variant-specific builds, set VITE_VARIANT environment variable
-// VITE_VARIANT=tech → tech.worldmonitor.app (tech-focused)
-// VITE_VARIANT=full → worldmonitor.app (geopolitical)
-// VITE_VARIANT=finance → finance.worldmonitor.app (markets/trading)
+// VITE_VARIANT=tech → tech.sverigemonitor.app (tech-focused)
+// VITE_VARIANT=full → sverigemonitor.app (geopolitical)
+// VITE_VARIANT=finance → finance.sverigemonitor.app (markets/trading)
 
 export { SITE_VARIANT } from './variant';
 
@@ -115,3 +115,7 @@ export {
 
 // Gulf FDI investment database
 export { GULF_INVESTMENTS } from './gulf-fdi';
+
+// Sweden county boundaries
+export { SWEDEN_COUNTIES, buildCountiesGeoJson } from './sweden-counties';
+export type { SwedenCounty } from './sweden-counties';

@@ -58,7 +58,17 @@
     "gccInvestments": "GCC-investeringar",
     "geoHubs": "Geopolitical Hotspots",
     "polymarket": "Förutsägelser",
-    "climate": "Klimatanomalier"
+    "climate": "Klimat & Väder",
+    "nordic": "Norden & Arktis",
+    "economy": "Ekonomi & Näringsliv",
+    "electricityPrices": "Elpriser (SE1-SE4)",
+    "weatherForecast": "SMHI Väderprognos",
+    "beredskapsindex": "Beredskapsindex",
+    "balticSecurity": "Östersjösäkerhet",
+    "swedenNews": "Sverige Nyheter",
+    "authorities": "Myndigheter",
+    "thinkTanks": "Tankesmedjor",
+    "forestFires": "Skogsbränder"
   },
   "modals": {
     "search": {
@@ -1439,8 +1449,8 @@
     "toggleTheme": "Växla mellan mörkt/ljusläge"
   },
   "app": {
-    "title": "World Monitor",
-    "description": "Global situation med AI-insikter"
+    "title": "Sverige Monitor",
+    "description": "Sveriges Situationsöverblick med AI"
   },
   "countryBrief": {
     "identifying": "Identifierar land...",

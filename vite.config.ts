@@ -18,28 +18,26 @@ const VARIANT_META: Record<string, {
   features: string[];
 }> = {
   full: {
-    title: 'World Monitor - Real-Time Global Intelligence Dashboard',
-    description: 'Real-time global intelligence dashboard with live news, markets, military tracking, infrastructure monitoring, and geopolitical data. OSINT in one view.',
-    keywords: 'global intelligence, geopolitical dashboard, world news, market data, military bases, nuclear facilities, undersea cables, conflict zones, real-time monitoring, situation awareness, OSINT, flight tracking, AIS ships, earthquake monitor, protest tracker, power outages, oil prices, government spending, polymarket predictions',
-    url: 'https://worldmonitor.app/',
-    siteName: 'World Monitor',
-    shortName: 'WorldMonitor',
-    subject: 'Real-Time Global Intelligence and Situation Awareness',
-    classification: 'Intelligence Dashboard, OSINT Tool, News Aggregator',
+    title: 'Sverige Monitor - Swedish & Nordic Intelligence Dashboard',
+    description: 'AI-driven real-time monitoring of Sweden and the Nordics. News, energy, climate, security, and infrastructure in one view.',
+    keywords: 'Sverige, Sweden, Nordic, OSINT, intelligence dashboard, Swedish news, energy monitor, climate, SMHI, Svenska Kraftnät, Baltic Sea, AI insights, situation awareness, Nordic security',
+    url: 'https://sverigemonitor.app/',
+    siteName: 'Sverige Monitor',
+    shortName: 'SverigeMonitor',
+    subject: 'Swedish & Nordic Intelligence and Situation Awareness',
+    classification: 'Nordic Intelligence Dashboard, Swedish OSINT, News & Energy Monitor',
     categories: ['news', 'productivity'],
     features: [
-      'Real-time news aggregation',
-      'Stock market tracking',
-      'Military flight monitoring',
-      'Ship AIS tracking',
-      'Earthquake alerts',
-      'Protest tracking',
-      'Power outage monitoring',
-      'Oil price analytics',
-      'Government spending data',
-      'Prediction markets',
-      'Infrastructure monitoring',
-      'Geopolitical intelligence',
+      'Swedish news aggregation',
+      'Nordic energy grid monitoring',
+      'Electricity price tracking (SE1-SE4)',
+      'Baltic Sea vessel tracking',
+      'SMHI weather alerts',
+      'Nordic security monitoring',
+      'Climate and fire detection',
+      'Swedish government alerts',
+      'Infrastructure status monitoring',
+      'AI-powered Nordic intelligence',
     ],
   },
   tech: {
@@ -655,6 +653,20 @@ export default defineConfig({
         changeOrigin: true,
         rewrite: (path) => path.replace(/^\/rss\/reuters/, ''),
       },
+      // Swedish News RSS
+      '/rss/svt': { target: 'https://www.svt.se', changeOrigin: true, rewrite: (path) => path.replace(/^\/rss\/svt/, '') },
+      '/rss/sr': { target: 'https://api.sr.se', changeOrigin: true, rewrite: (path) => path.replace(/^\/rss\/sr/, '') },
+      '/rss/dn': { target: 'https://www.dn.se', changeOrigin: true, rewrite: (path) => path.replace(/^\/rss\/dn/, '') },
+      '/rss/svd': { target: 'https://www.svd.se', changeOrigin: true, rewrite: (path) => path.replace(/^\/rss\/svd/, '') },
+      '/rss/aftonbladet': { target: 'https://rss.aftonbladet.se', changeOrigin: true, rewrite: (path) => path.replace(/^\/rss\/aftonbladet/, '') },
+      '/rss/expressen': { target: 'https://feeds.expressen.se', changeOrigin: true, rewrite: (path) => path.replace(/^\/rss\/expressen/, '') },
+      // Nordic News RSS
+      '/rss/nrk': { target: 'https://www.nrk.no', changeOrigin: true, rewrite: (path) => path.replace(/^\/rss\/nrk/, '') },
+      '/rss/dr': { target: 'https://www.dr.dk', changeOrigin: true, rewrite: (path) => path.replace(/^\/rss\/dr/, '') },
+      '/rss/yle': { target: 'https://feeds.yle.fi', changeOrigin: true, rewrite: (path) => path.replace(/^\/rss\/yle/, '') },
+      // Swedish Government
+      '/rss/regeringen': { target: 'https://www.regeringen.se', changeOrigin: true, rewrite: (path) => path.replace(/^\/rss\/regeringen/, '') },
+      '/rss/msb': { target: 'https://www.msb.se', changeOrigin: true, rewrite: (path) => path.replace(/^\/rss\/msb/, '') },
       // Cloudflare Radar - Internet outages
       '/api/cloudflare-radar': {
         target: 'https://api.cloudflare.com',
@@ -725,6 +737,55 @@ export default defineConfig({
         configure: (proxy) => {
           proxy.on('error', (err) => {
             console.log('ADS-B Exchange proxy error:', err.message);
+          });
+        },
+      },
+      // SMHI Weather Forecast - Point forecast API
+      '/api/smhi-forecast': {
+        target: 'https://opendata-download-metfcst.smhi.se',
+        changeOrigin: true,
+        rewrite: (path) => {
+          const url = new URL(path, 'http://localhost');
+          const city = url.searchParams.get('city');
+          const all = url.searchParams.get('all');
+          // For dev mode, just proxy a single city — full multi-city handled by Vercel edge function
+          const lon = url.searchParams.get('lon') || '18.07';
+          const lat = url.searchParams.get('lat') || '59.33';
+          return `/api/category/pmp3g/version/2/geotype/point/lon/${lon}/lat/${lat}/data.json`;
+        },
+        configure: (proxy) => {
+          proxy.on('error', (err) => {
+            console.log('SMHI forecast proxy error:', err.message);
+          });
+        },
+      },
+      // SMHI Weather Warnings - Swedish meteorological data
+      '/api/smhi-warnings': {
+        target: 'https://opendata-download-warnings.smhi.se',
+        changeOrigin: true,
+        rewrite: () => '/ibww/api/version/1/warning.json',
+        configure: (proxy) => {
+          proxy.on('error', (err) => {
+            console.log('SMHI proxy error:', err.message);
+          });
+        },
+      },
+      // Swedish Electricity Prices (elprisetjustnu.se)
+      '/api/electricity-prices': {
+        target: 'https://www.elprisetjustnu.se',
+        changeOrigin: true,
+        rewrite: (path) => {
+          const url = new URL(path, 'http://localhost');
+          const zone = url.searchParams.get('zone') || 'SE3';
+          const now = new Date();
+          const year = now.getFullYear();
+          const month = String(now.getMonth() + 1).padStart(2, '0');
+          const day = String(now.getDate()).padStart(2, '0');
+          return `/api/v1/prices/${year}/${month}-${day}_${zone}.json`;
+        },
+        configure: (proxy) => {
+          proxy.on('error', (err) => {
+            console.log('Electricity prices proxy error:', err.message);
           });
         },
       },

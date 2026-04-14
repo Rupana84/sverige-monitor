@@ -69,6 +69,7 @@ import {
   CENTRAL_BANKS,
   COMMODITY_HUBS,
   GULF_INVESTMENTS,
+  buildCountiesGeoJson,
 } from '@/config';
 import type { GulfInvestment } from '@/types';
 import { MapPopup, type PopupType } from './MapPopup';
@@ -121,10 +122,10 @@ interface TechEventMarker {
 
 // View presets with longitude, latitude, zoom
 const VIEW_PRESETS: Record<DeckMapView, { longitude: number; latitude: number; zoom: number }> = {
-  global: { longitude: 0, latitude: 20, zoom: 1.5 },
+  global: { longitude: 16, latitude: 62, zoom: 4.5 },  // Sweden centered
   america: { longitude: -95, latitude: 38, zoom: 3 },
   mena: { longitude: 45, latitude: 28, zoom: 3.5 },
-  eu: { longitude: 15, latitude: 50, zoom: 3.5 },
+  eu: { longitude: 15, latitude: 55, zoom: 3.5 },       // Shifted north for Nordic focus
   asia: { longitude: 105, latitude: 35, zoom: 3 },
   latam: { longitude: -60, latitude: -15, zoom: 3 },
   africa: { longitude: 20, latitude: 5, zoom: 3 },
@@ -264,6 +265,9 @@ export class DeckGLMap {
   private ucdpEvents: UcdpGeoEvent[] = [];
   private displacementFlows: DisplacementFlow[] = [];
   private climateAnomalies: ClimateAnomaly[] = [];
+
+  // Sweden county overlay GeoJSON (built once, cached)
+  private swedenCounties = buildCountiesGeoJson();
 
   // Country highlight state
   private countryGeoJsonLoaded = false;
@@ -918,6 +922,12 @@ export class DeckGLMap {
     const filteredMilitaryVesselClusters = this.filterMilitaryVesselClustersByTime(this.militaryVesselClusters);
     const filteredUcdpEvents = this.filterByTime(this.ucdpEvents, (event) => event.date_start);
 
+    // Sweden county borders (visible when zoom > 3)
+    const currentZoom = this.maplibreMap?.getZoom() || 2;
+    if (mapLayers.swedenCounties && currentZoom > 3) {
+      layers.push(this.createSwedenCountiesLayer());
+    }
+
     // Undersea cables layer
     if (mapLayers.cables) {
       layers.push(this.createCablesLayer());
@@ -961,7 +971,6 @@ export class DeckGLMap {
     }
 
     // Datacenters layer - SQUARE icons at zoom >= 5, cluster dots at zoom < 5
-    const currentZoom = this.maplibreMap?.getZoom() || 2;
     if (mapLayers.datacenters) {
       if (currentZoom >= 5) {
         layers.push(this.createDatacentersLayer());
@@ -1229,6 +1238,48 @@ export class DeckGLMap {
       lineWidthMinPixels: 1,
       pickable: true,
     });
+    return layer;
+  }
+
+  /**
+   * Renders Sweden's 21 county borders as a GeoJsonLayer.
+   * Fill color reflects a Beredskapsindex-style heat: green (safe) → yellow → red (critical).
+   * The index is derived from the electricity zone as a proxy when no per-county CII is available.
+   */
+  private createSwedenCountiesLayer(): GeoJsonLayer {
+    const cacheKey = 'sweden-counties-layer';
+    const cached = this.layerCache.get(cacheKey) as GeoJsonLayer | undefined;
+    if (cached) return cached;
+
+    const isLight = getCurrentTheme() === 'light';
+
+    // Assign a simple Beredskapsindex proxy per elZone (1 = low risk, 4 = higher risk)
+    const zoneRisk: Record<string, number> = { SE1: 1, SE2: 2, SE3: 3, SE4: 2 };
+
+    const layer = new GeoJsonLayer({
+      id: cacheKey,
+      data: this.swedenCounties,
+      filled: true,
+      stroked: true,
+      getFillColor: (feature: { properties: { elZone: string } }) => {
+        const risk = zoneRisk[feature.properties.elZone] ?? 2;
+        // Green → Yellow → Orange → Red  (semi-transparent)
+        const alpha = isLight ? 40 : 55;
+        if (risk <= 1) return [50, 205, 50, alpha] as [number, number, number, number];
+        if (risk <= 2) return [255, 220, 50, alpha] as [number, number, number, number];
+        if (risk <= 3) return [255, 140, 0, alpha] as [number, number, number, number];
+        return [220, 50, 50, alpha] as [number, number, number, number];
+      },
+      getLineColor: isLight
+        ? [80, 80, 120, 120] as [number, number, number, number]
+        : [180, 180, 220, 100] as [number, number, number, number],
+      getLineWidth: 1,
+      lineWidthMinPixels: 1,
+      lineWidthMaxPixels: 3,
+      pickable: true,
+    });
+
+    this.layerCache.set(cacheKey, layer);
     return layer;
   }
 
@@ -3277,6 +3328,12 @@ export class DeckGLMap {
 
   public setNaturalEvents(events: NaturalEvent[]): void {
     this.naturalEvents = events;
+    this.render();
+  }
+
+  public setSwedenCounties(geojson: ReturnType<typeof buildCountiesGeoJson>): void {
+    this.swedenCounties = geojson;
+    this.layerCache.delete('sweden-counties-layer');
     this.render();
   }
 

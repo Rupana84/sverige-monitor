@@ -1,4 +1,6 @@
 const ALLOWED_ORIGIN_PATTERNS = [
+  /^https:\/\/(.*\.)?sverigemonitor\.app$/,
+  /^https:\/\/sverigemonitor-[a-z0-9-]+\.vercel\.app$/,
   /^https:\/\/(.*\.)?worldmonitor\.app$/,
   /^https:\/\/worldmonitor-[a-z0-9-]+-elie-habib-projects\.vercel\.app$/,
   /^https?:\/\/localhost(:\d+)?$/,
@@ -15,7 +17,7 @@ function isAllowedOrigin(origin) {
 
 export function getCorsHeaders(req, methods = 'GET, OPTIONS') {
   const origin = req.headers.get('origin') || '';
-  const allowOrigin = isAllowedOrigin(origin) ? origin : 'https://worldmonitor.app';
+  const allowOrigin = isAllowedOrigin(origin) ? origin : 'https://sverigemonitor.app';
   return {
     'Access-Control-Allow-Origin': allowOrigin,
     'Access-Control-Allow-Methods': methods,

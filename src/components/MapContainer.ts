@@ -256,6 +256,12 @@ export class MapContainer {
     }
   }
 
+  public setSwedenCounties(geojson: ReturnType<typeof import('@/config/sweden-counties').buildCountiesGeoJson>): void {
+    if (this.useDeckGL) {
+      this.deckGLMap?.setSwedenCounties(geojson);
+    }
+  }
+
   public setFires(fires: Array<{ lat: number; lon: number; brightness: number; frp: number; confidence: number; region: string; acq_date: string; daynight: string }>): void {
     if (this.useDeckGL) {
       this.deckGLMap?.setFires(fires);

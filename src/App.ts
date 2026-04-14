@@ -11,9 +11,10 @@ import {
   MOBILE_DEFAULT_MAP_LAYERS,
   STORAGE_KEYS,
   SITE_VARIANT,
+  buildCountiesGeoJson,
 } from '@/config';
 import { BETA_MODE } from '@/config/beta';
-import { fetchCategoryFeeds, getFeedFailures, fetchMultipleStocks, fetchCrypto, fetchPredictions, fetchEarthquakes, fetchWeatherAlerts, fetchFredData, fetchInternetOutages, isOutagesConfigured, fetchAisSignals, initAisStream, getAisStatus, disconnectAisStream, isAisConfigured, fetchCableActivity, fetchProtestEvents, getProtestStatus, fetchFlightDelays, fetchMilitaryFlights, fetchMilitaryVessels, initMilitaryVesselStream, isMilitaryVesselTrackingConfigured, initDB, updateBaseline, calculateDeviation, addToSignalHistory, saveSnapshot, cleanOldSnapshots, analysisWorker, fetchPizzIntStatus, fetchGdeltTensions, fetchNaturalEvents, fetchRecentAwards, fetchOilAnalytics, fetchCyberThreats, drainTrendingSignals } from '@/services';
+import { fetchCategoryFeeds, getFeedFailures, fetchMultipleStocks, fetchCrypto, fetchPredictions, fetchEarthquakes, fetchFredData, fetchInternetOutages, isOutagesConfigured, fetchAisSignals, initAisStream, getAisStatus, disconnectAisStream, isAisConfigured, fetchCableActivity, fetchProtestEvents, getProtestStatus, fetchFlightDelays, fetchMilitaryFlights, fetchMilitaryVessels, initMilitaryVesselStream, isMilitaryVesselTrackingConfigured, initDB, updateBaseline, calculateDeviation, addToSignalHistory, saveSnapshot, cleanOldSnapshots, analysisWorker, fetchPizzIntStatus, fetchGdeltTensions, fetchNaturalEvents, fetchRecentAwards, fetchOilAnalytics, fetchCyberThreats, drainTrendingSignals, fetchSmhiWarnings, fetchElectricityPrices, fetchAllCityForecasts, calculateBeredskapsindex, fetchGridBalance, fetchTransportAlerts, fetchSwedishAlerts } from '@/services';
 import { fetchCountryMarkets } from '@/services/polymarket';
 import { mlWorker } from '@/services/ml-worker';
 import { clusterNewsHybrid } from '@/services/clustering';
@@ -82,6 +83,12 @@ import {
   PopulationExposurePanel,
   InvestmentsPanel,
   LanguageSelector,
+  ElectricityPricesPanel,
+  WeatherForecastPanel,
+  BeredskapsindexPanel,
+  GridBalancePanel,
+  TransportPanel,
+  SwedishAlertsPanel,
 } from '@/components';
 import type { SearchResult } from '@/components/SearchModal';
 import { collectStoryData } from '@/services/story-data';
@@ -194,13 +201,13 @@ export class App {
     const defaultLayers = this.isMobile ? MOBILE_DEFAULT_MAP_LAYERS : DEFAULT_MAP_LAYERS;
 
     // Check if variant changed - reset all settings to variant defaults
-    const storedVariant = localStorage.getItem('worldmonitor-variant');
+    const storedVariant = localStorage.getItem('sverigemonitor-variant');
     const currentVariant = SITE_VARIANT;
     console.log(`[App] Variant check: stored="${storedVariant}", current="${currentVariant}"`);
     if (storedVariant !== currentVariant) {
       // Variant changed - use defaults for new variant, clear old settings
       console.log('[App] Variant changed - resetting to defaults');
-      localStorage.setItem('worldmonitor-variant', currentVariant);
+      localStorage.setItem('sverigemonitor-variant', currentVariant);
       localStorage.removeItem(STORAGE_KEYS.mapLayers);
       localStorage.removeItem(STORAGE_KEYS.panels);
       localStorage.removeItem(this.PANEL_ORDER_KEY);
@@ -216,7 +223,7 @@ export class App {
 
       // One-time migration: reorder panels for existing users (v1.9 panel layout)
       // Puts live-news, insights, strategic-posture, cii, strategic-risk at the top
-      const PANEL_ORDER_MIGRATION_KEY = 'worldmonitor-panel-order-v1.9';
+      const PANEL_ORDER_MIGRATION_KEY = 'sverigemonitor-panel-order-v1.9';
       if (!localStorage.getItem(PANEL_ORDER_MIGRATION_KEY)) {
         const savedOrder = localStorage.getItem(this.PANEL_ORDER_KEY);
         if (savedOrder) {
@@ -243,7 +250,7 @@ export class App {
 
       // Tech variant migration: move insights to top (after live-news)
       if (currentVariant === 'tech') {
-        const TECH_INSIGHTS_MIGRATION_KEY = 'worldmonitor-tech-insights-top-v1';
+        const TECH_INSIGHTS_MIGRATION_KEY = 'sverigemonitor-tech-insights-top-v1';
         if (!localStorage.getItem(TECH_INSIGHTS_MIGRATION_KEY)) {
           const savedOrder = localStorage.getItem(this.PANEL_ORDER_KEY);
           if (savedOrder) {
@@ -420,7 +427,7 @@ export class App {
 
   private async checkForUpdate(): Promise<void> {
     try {
-      const res = await fetch('https://worldmonitor.app/api/version');
+      const res = await fetch('https://sverigemonitor.app/api/version');
       if (!res.ok) return;
       const data = await res.json();
       const remote = data.version as string;
@@ -434,7 +441,7 @@ export class App {
 
       const releaseUrl = typeof data.url === 'string' && data.url
         ? data.url
-        : 'https://github.com/koala73/worldmonitor/releases/latest';
+        : 'https://github.com/koala73/sverigemonitor/releases/latest';
       await this.showUpdateBadge(remote, releaseUrl);
     } catch { /* silent */ }
   }
@@ -476,7 +483,7 @@ export class App {
       const runtimeInfo = await invokeTauri<DesktopRuntimeInfo>('get_desktop_runtime_info');
       const platform = this.mapDesktopDownloadPlatform(runtimeInfo.os, runtimeInfo.arch);
       if (platform) {
-        return `https://worldmonitor.app/api/download?platform=${platform}`;
+        return `https://sverigemonitor.app/api/download?platform=${platform}`;
       }
     } catch {
       // Silent fallback to release page when desktop runtime info is unavailable.
@@ -1685,7 +1692,7 @@ export class App {
       <div class="header">
         <div class="header-left">
           <div class="variant-switcher">
-            <a href="${this.isDesktopApp ? '#' : (SITE_VARIANT === 'full' ? '#' : 'https://worldmonitor.app')}"
+            <a href="${this.isDesktopApp ? '#' : (SITE_VARIANT === 'full' ? '#' : 'https://sverigemonitor.app')}"
                class="variant-option ${SITE_VARIANT === 'full' ? 'active' : ''}"
                data-variant="full"
                ${!this.isDesktopApp && SITE_VARIANT !== 'full' ? 'target="_blank" rel="noopener"' : ''}
@@ -1694,7 +1701,7 @@ export class App {
               <span class="variant-label">${t('header.world')}</span>
             </a>
             <span class="variant-divider"></span>
-            <a href="${this.isDesktopApp ? '#' : (SITE_VARIANT === 'tech' ? '#' : 'https://tech.worldmonitor.app')}"
+            <a href="${this.isDesktopApp ? '#' : (SITE_VARIANT === 'tech' ? '#' : 'https://tech.sverigemonitor.app')}"
                class="variant-option ${SITE_VARIANT === 'tech' ? 'active' : ''}"
                data-variant="tech"
                ${!this.isDesktopApp && SITE_VARIANT !== 'tech' ? 'target="_blank" rel="noopener"' : ''}
@@ -1703,7 +1710,7 @@ export class App {
               <span class="variant-label">${t('header.tech')}</span>
             </a>
             <span class="variant-divider"></span>
-            <a href="${this.isDesktopApp ? '#' : (SITE_VARIANT === 'finance' ? '#' : 'https://finance.worldmonitor.app')}"
+            <a href="${this.isDesktopApp ? '#' : (SITE_VARIANT === 'finance' ? '#' : 'https://finance.sverigemonitor.app')}"
                class="variant-option ${SITE_VARIANT === 'finance' ? 'active' : ''}"
                data-variant="finance"
                ${!this.isDesktopApp && SITE_VARIANT !== 'finance' ? 'target="_blank" rel="noopener"' : ''}
@@ -1717,7 +1724,7 @@ export class App {
             <svg class="x-logo" width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>
             <span class="credit-text">@eliehabib</span>
           </a>
-          <a href="https://github.com/koala73/worldmonitor" target="_blank" rel="noopener" class="github-link" title="${t('header.viewOnGitHub')}">
+          <a href="https://github.com/koala73/sverigemonitor" target="_blank" rel="noopener" class="github-link" title="${t('header.viewOnGitHub')}">
             <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>
           </a>
           <div class="status-indicator">
@@ -1922,13 +1929,13 @@ export class App {
     const panelsGrid = document.getElementById('panelsGrid')!;
 
     // Initialize map in the map section
-    // Default to MENA view on mobile for better focus
+    // Default to Sweden/Nordic view
     // Uses deck.gl (WebGL) on desktop, falls back to D3/SVG on mobile
     const mapContainer = document.getElementById('mapContainer') as HTMLElement;
     this.map = new MapContainer(mapContainer, {
-      zoom: this.isMobile ? 2.5 : 1.0,
-      pan: { x: 0, y: 0 },  // Centered view to show full world
-      view: this.isMobile ? 'mena' : 'global',
+      zoom: this.isMobile ? 3.5 : 1.0,
+      pan: { x: 0, y: 0 },  // Centered view
+      view: this.isMobile ? 'eu' : 'global',
       layers: this.mapLayers,
       timeRange: '7d',
     });
@@ -1936,6 +1943,9 @@ export class App {
     // Initialize escalation service with data getters
     this.map.initEscalationGetters();
     this.currentTimeRange = this.map.getTimeRange();
+
+    // Sverige Monitor: Load Sweden county borders
+    this.map.setSwedenCounties(buildCountiesGeoJson());
 
     // Create all panels
     const politicsPanel = new NewsPanel('politics', t('panels.politics'));
@@ -2080,21 +2090,45 @@ export class App {
     const economicPanel = new EconomicPanel();
     this.panels['economic'] = economicPanel;
 
-    // New Regional Panels
-    const africaPanel = new NewsPanel('africa', t('panels.africa'));
-    this.attachRelatedAssetHandlers(africaPanel);
-    this.newsPanels['africa'] = africaPanel;
-    this.panels['africa'] = africaPanel;
+    // Sverige Monitor: Electricity Prices Panel
+    const electricityPanel = new ElectricityPricesPanel();
+    this.panels['electricity-prices'] = electricityPanel;
 
-    const latamPanel = new NewsPanel('latam', t('panels.latam'));
-    this.attachRelatedAssetHandlers(latamPanel);
-    this.newsPanels['latam'] = latamPanel;
-    this.panels['latam'] = latamPanel;
+    // Sverige Monitor: Weather Forecast Panel
+    const weatherForecastPanel = new WeatherForecastPanel();
+    this.panels['weather-forecast'] = weatherForecastPanel;
 
-    const asiaPanel = new NewsPanel('asia', t('panels.asia'));
-    this.attachRelatedAssetHandlers(asiaPanel);
-    this.newsPanels['asia'] = asiaPanel;
-    this.panels['asia'] = asiaPanel;
+    // Sverige Monitor: Beredskapsindex Panel
+    const beredskapsPanel = new BeredskapsindexPanel();
+    this.panels['beredskapsindex'] = beredskapsPanel;
+
+    // Sverige Monitor: Grid Balance Panel
+    const gridBalancePanel = new GridBalancePanel();
+    this.panels['grid-balance'] = gridBalancePanel;
+
+    // Sverige Monitor: Transport Panel
+    const transportPanel = new TransportPanel();
+    this.panels['transport'] = transportPanel;
+
+    // Sverige Monitor: Swedish Alerts Panel
+    const swedishAlertsPanel = new SwedishAlertsPanel();
+    this.panels['swedish-alerts'] = swedishAlertsPanel;
+
+    // Sverige Monitor: Nordic & Climate panels
+    const nordicPanel = new NewsPanel('nordic', t('panels.nordic') || 'Norden & Arktis');
+    this.attachRelatedAssetHandlers(nordicPanel);
+    this.newsPanels['nordic'] = nordicPanel;
+    this.panels['nordic'] = nordicPanel;
+
+    const climatePanel = new NewsPanel('climate', t('panels.climate') || 'Klimat & Väder');
+    this.attachRelatedAssetHandlers(climatePanel);
+    this.newsPanels['climate'] = climatePanel;
+    this.panels['climate'] = climatePanel;
+
+    const economyPanel = new NewsPanel('economy', t('panels.economy') || 'Ekonomi & Näringsliv');
+    this.attachRelatedAssetHandlers(economyPanel);
+    this.newsPanels['economy'] = economyPanel;
+    this.panels['economy'] = economyPanel;
 
     const energyPanel = new NewsPanel('energy', t('panels.energy'));
     this.attachRelatedAssetHandlers(energyPanel);
@@ -2469,7 +2503,7 @@ export class App {
           const variant = link.dataset.variant;
           if (variant && variant !== SITE_VARIANT) {
             e.preventDefault();
-            localStorage.setItem('worldmonitor-variant', variant);
+            localStorage.setItem('sverigemonitor-variant', variant);
             window.location.reload();
           }
         });
@@ -2911,7 +2945,13 @@ export class App {
     // They update the map when layers are enabled, so no duplicate tasks needed here
     if (SITE_VARIANT === 'full') tasks.push({ name: 'firms', task: runGuarded('firms', () => this.loadFirmsData()) });
     if (this.mapLayers.natural) tasks.push({ name: 'natural', task: runGuarded('natural', () => this.loadNatural()) });
-    if (this.mapLayers.weather) tasks.push({ name: 'weather', task: runGuarded('weather', () => this.loadWeatherAlerts()) });
+    if (this.mapLayers.weather) tasks.push({ name: 'weather', task: runGuarded('weather', () => this.loadSmhiWarnings()) });
+    // Sverige Monitor: load Swedish data
+    tasks.push({ name: 'electricity', task: runGuarded('electricity', () => this.loadElectricityPrices()) });
+    tasks.push({ name: 'forecast', task: runGuarded('forecast', () => this.loadWeatherForecasts()) });
+    tasks.push({ name: 'grid-balance', task: runGuarded('grid-balance', () => this.loadGridBalance()) });
+    tasks.push({ name: 'transport', task: runGuarded('transport', () => this.loadTransportAlerts()) });
+    tasks.push({ name: 'swedish-alerts', task: runGuarded('swedish-alerts', () => this.loadSwedishAlerts()) });
     if (this.mapLayers.ais) tasks.push({ name: 'ais', task: runGuarded('ais', () => this.loadAisSignals()) });
     if (this.mapLayers.cables) tasks.push({ name: 'cables', task: runGuarded('cables', () => this.loadCableActivity()) });
     if (this.mapLayers.flights) tasks.push({ name: 'flights', task: runGuarded('flights', () => this.loadFlightDelays()) });
@@ -2950,7 +2990,7 @@ export class App {
           await this.loadFirmsData();
           break;
         case 'weather':
-          await this.loadWeatherAlerts();
+          await this.loadSmhiWarnings();
           break;
         case 'outages':
           await this.loadOutages();
@@ -3486,17 +3526,110 @@ export class App {
     }
   }
 
-  private async loadWeatherAlerts(): Promise<void> {
+
+  // === SVERIGE MONITOR: Swedish Data Loaders ===
+
+  private async loadSmhiWarnings(): Promise<void> {
     try {
-      const alerts = await fetchWeatherAlerts();
-      this.map?.setWeatherAlerts(alerts);
-      this.map?.setLayerReady('weather', alerts.length > 0);
-      this.statusPanel?.updateFeed('Weather', { status: 'ok', itemCount: alerts.length });
-      dataFreshness.recordUpdate('weather', alerts.length);
+      const warnings = await fetchSmhiWarnings();
+      this.latestSmhiWarnings = warnings;
+      // Use weather alerts setter — SMHI replaces NWS for Sweden
+      this.map?.setWeatherAlerts(warnings.map(w => ({
+        id: w.id,
+        event: w.event,
+        severity: w.severity,
+        headline: w.headline,
+        description: w.description,
+        areaDesc: w.area,
+        onset: w.onset,
+        expires: w.expires,
+        coordinates: [],
+        centroid: w.centroid,
+      })));
+      this.map?.setLayerReady('weather', warnings.length > 0);
+      this.statusPanel?.updateFeed('SMHI Väder', { status: 'ok', itemCount: warnings.length });
+      // Recalculate Beredskapsindex when warnings update
+      this.recalculateBeredskapsindex();
     } catch (error) {
-      this.map?.setLayerReady('weather', false);
-      this.statusPanel?.updateFeed('Weather', { status: 'error' });
-      dataFreshness.recordError('weather', String(error));
+      console.error('[Sverige] Failed to load SMHI warnings:', error);
+      this.statusPanel?.updateFeed('SMHI Väder', { status: 'error', errorMessage: String(error) });
+    }
+  }
+
+  private async loadElectricityPrices(): Promise<void> {
+    try {
+      const data = await fetchElectricityPrices();
+      this.latestElPriceData = data;
+      const panel = this.panels['electricity-prices'] as ElectricityPricesPanel | undefined;
+      panel?.update(data);
+      this.statusPanel?.updateFeed('Elpriser', { status: 'ok', itemCount: data ? Object.keys(data.zones).length : 0 });
+      // Recalculate Beredskapsindex when prices update
+      this.recalculateBeredskapsindex();
+    } catch (error) {
+      console.error('[Sverige] Failed to load electricity prices:', error);
+      this.statusPanel?.updateFeed('Elpriser', { status: 'error', errorMessage: String(error) });
+    }
+  }
+
+  private async loadWeatherForecasts(): Promise<void> {
+    try {
+      const data = await fetchAllCityForecasts();
+      const panel = this.panels['weather-forecast'] as WeatherForecastPanel | undefined;
+      panel?.update(data);
+      this.statusPanel?.updateFeed('SMHI Prognos', { status: 'ok', itemCount: data ? Object.keys(data.cities).length : 0 });
+    } catch (error) {
+      console.error('[Sverige] Failed to load weather forecasts:', error);
+      this.statusPanel?.updateFeed('SMHI Prognos', { status: 'error', errorMessage: String(error) });
+    }
+  }
+
+  // Store latest data for Beredskapsindex calculation
+  private latestSmhiWarnings: import('@/services/smhi-warnings').SmhiWarning[] = [];
+  private latestElPriceData: import('@/services/electricity-prices').ElectricityPriceData | null = null;
+
+  private recalculateBeredskapsindex(): void {
+    try {
+      const data = calculateBeredskapsindex(this.latestSmhiWarnings, this.latestElPriceData);
+      const panel = this.panels['beredskapsindex'] as BeredskapsindexPanel | undefined;
+      panel?.update(data);
+    } catch (error) {
+      console.error('[Sverige] Failed to calculate Beredskapsindex:', error);
+    }
+  }
+
+  private async loadGridBalance(): Promise<void> {
+    try {
+      const data = await fetchGridBalance();
+      const panel = this.panels['grid-balance'] as GridBalancePanel | undefined;
+      panel?.update(data);
+      this.statusPanel?.updateFeed('Elnät Balans', { status: 'ok', itemCount: data ? 1 : 0 });
+    } catch (error) {
+      console.error('[Sverige] Failed to load grid balance:', error);
+      this.statusPanel?.updateFeed('Elnät Balans', { status: 'error', errorMessage: String(error) });
+    }
+  }
+
+  private async loadTransportAlerts(): Promise<void> {
+    try {
+      const alerts = await fetchTransportAlerts();
+      const panel = this.panels['transport'] as TransportPanel | undefined;
+      panel?.update(alerts);
+      this.statusPanel?.updateFeed('Trafik', { status: 'ok', itemCount: alerts.length });
+    } catch (error) {
+      console.error('[Sverige] Failed to load transport alerts:', error);
+      this.statusPanel?.updateFeed('Trafik', { status: 'error', errorMessage: String(error) });
+    }
+  }
+
+  private async loadSwedishAlerts(): Promise<void> {
+    try {
+      const alerts = await fetchSwedishAlerts();
+      const panel = this.panels['swedish-alerts'] as SwedishAlertsPanel | undefined;
+      panel?.update(alerts);
+      this.statusPanel?.updateFeed('Krisvarningar', { status: 'ok', itemCount: alerts.length });
+    } catch (error) {
+      console.error('[Sverige] Failed to load Swedish alerts:', error);
+      this.statusPanel?.updateFeed('Krisvarningar', { status: 'error', errorMessage: String(error) });
     }
   }
 
@@ -4296,7 +4429,12 @@ export class App {
 
     // Only refresh layer data if layer is enabled
     this.scheduleRefresh('natural', () => this.loadNatural(), 5 * 60 * 1000, () => this.mapLayers.natural);
-    this.scheduleRefresh('weather', () => this.loadWeatherAlerts(), 10 * 60 * 1000, () => this.mapLayers.weather);
+    this.scheduleRefresh('weather', () => this.loadSmhiWarnings(), 10 * 60 * 1000, () => this.mapLayers.weather);
+    this.scheduleRefresh('electricity', () => this.loadElectricityPrices(), 60 * 60 * 1000); // Hourly
+    this.scheduleRefresh('forecast', () => this.loadWeatherForecasts(), 30 * 60 * 1000); // Every 30 min
+    this.scheduleRefresh('grid-balance', () => this.loadGridBalance(), 15 * 60 * 1000); // Every 15 min
+    this.scheduleRefresh('transport', () => this.loadTransportAlerts(), 10 * 60 * 1000); // Every 10 min
+    this.scheduleRefresh('swedish-alerts', () => this.loadSwedishAlerts(), 10 * 60 * 1000); // Every 10 min
     this.scheduleRefresh('fred', () => this.loadFredData(), 30 * 60 * 1000);
     this.scheduleRefresh('oil', () => this.loadOilAnalytics(), 30 * 60 * 1000);
     this.scheduleRefresh('spending', () => this.loadGovernmentSpending(), 60 * 60 * 1000);

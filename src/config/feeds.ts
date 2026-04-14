@@ -59,8 +59,38 @@ export const SOURCE_TIERS: Record<string, number> = {
   'De Telegraaf': 2,
   // Swedish
   'SVT Nyheter': 1,
+  'Sveriges Radio': 1,
+  'TT Nyhetsbyrån': 1,
   'Dagens Nyheter': 2,
   'Svenska Dagbladet': 2,
+  'Aftonbladet': 2,
+  'Expressen': 2,
+  'Omni': 2,
+  'DI': 2,
+  'Breakit': 3,
+  'The Local Sweden': 3,
+  // Nordic
+  'NRK': 1,
+  'DR Nyheder': 1,
+  'YLE News': 1,
+  // Nordic Think Tanks & Research
+  'SIPRI': 1,
+  'FOI': 2,
+  'FOI Research': 2,
+  'UI (Utrikespolitiska)': 3,
+  'FIIA': 3,
+  'NUPI': 3,
+  'DIIS': 3,
+  // Swedish Government
+  'Regeringen': 1,
+  'MSB': 1,
+  'Riksbanken': 1,
+  'SÄPO': 1,
+  'Försvarsmakten': 1,
+  'CERT-SE': 2,
+  'Polisen': 2,
+  'Trafikverket': 2,
+  'Folkhälsomyndigheten': 2,
   'Reuters World': 1,
   'Reuters Business': 1,
   'OpenAI News': 3,
@@ -382,78 +412,44 @@ export function isStateAffiliatedSource(sourceName: string): boolean {
 }
 
 const FULL_FEEDS: Record<string, Feed[]> = {
+  // === SWEDISH NEWS (Primary) ===
   politics: [
-    { name: 'BBC World', url: rss('https://feeds.bbci.co.uk/news/world/rss.xml') },
-    { name: 'NPR News', url: rss('https://feeds.npr.org/1001/rss.xml') },
-    { name: 'Guardian World', url: rss('https://www.theguardian.com/world/rss') },
-    { name: 'AP News', url: rss('https://news.google.com/rss/search?q=site:apnews.com&hl=en-US&gl=US&ceid=US:en') },
-    {
-      name: 'France 24',
-      url: {
-        en: rss('https://www.france24.com/en/rss'),
-        fr: rss('https://www.france24.com/fr/rss'),
-        es: rss('https://www.france24.com/es/rss'),
-        ar: rss('https://www.france24.com/ar/rss')
-      }
-    },
-    {
-      name: 'EuroNews',
-      url: {
-        en: rss('https://www.euronews.com/rss?format=xml'),
-        fr: rss('https://fr.euronews.com/rss?format=xml'),
-        de: rss('https://de.euronews.com/rss?format=xml'),
-        it: rss('https://it.euronews.com/rss?format=xml'),
-        es: rss('https://es.euronews.com/rss?format=xml'),
-        pt: rss('https://pt.euronews.com/rss?format=xml'),
-        ru: rss('https://ru.euronews.com/rss?format=xml'),
-      }
-    },
-    {
-      name: 'Le Monde',
-      url: {
-        en: rss('https://www.lemonde.fr/en/rss/full.xml'),
-        fr: rss('https://www.lemonde.fr/rss/une.xml')
-      }
-    },
-    { name: 'Reuters World', url: rss('https://news.google.com/rss/search?q=site:reuters.com+world&hl=en-US&gl=US&ceid=US:en') },
-    { name: 'Politico', url: rss('https://news.google.com/rss/search?q=site:politico.com+when:1d&hl=en-US&gl=US&ceid=US:en') },
-    { name: 'The Diplomat', url: rss('https://thediplomat.com/feed/') },
-    // Spanish (ES)
-    { name: 'El País', url: rss('https://feeds.elpais.com/mrss-s/pages/ep/site/elpais.com/portada'), lang: 'es' },
-    { name: 'El Mundo', url: rss('https://e00-elmundo.uecdn.es/elmundo/rss/portada.xml'), lang: 'es' },
-    { name: 'BBC Mundo', url: rss('https://www.bbc.com/mundo/index.xml'), lang: 'es' },
-    // German (DE)
-    { name: 'Tagesschau', url: rss('https://www.tagesschau.de/xml/rss2/'), lang: 'de' },
-    { name: 'Der Spiegel', url: rss('https://www.spiegel.de/schlagzeilen/tops/index.rss'), lang: 'de' },
-    { name: 'Die Zeit', url: rss('https://newsfeed.zeit.de/index'), lang: 'de' },
-    { name: 'DW News', url: { en: rss('https://rss.dw.com/xml/rss-en-all'), de: rss('https://rss.dw.com/xml/rss-de-all'), es: rss('https://rss.dw.com/xml/rss-es-all') } },
-    // Italian (IT)
-    { name: 'ANSA', url: rss('https://www.ansa.it/sito/notizie/topnews/topnews_rss.xml'), lang: 'it' },
-    { name: 'Corriere della Sera', url: rss('https://xml2.corriereobjects.it/rss/incipit.xml'), lang: 'it' },
-    { name: 'Repubblica', url: rss('https://www.repubblica.it/rss/homepage/rss2.0.xml'), lang: 'it' },
-    // Dutch (NL)
-    { name: 'NOS Nieuws', url: rss('https://feeds.nos.nl/nosnieuwsalgemeen'), lang: 'nl' },
-    { name: 'NRC', url: rss('https://www.nrc.nl/rss/'), lang: 'nl' },
-    { name: 'De Telegraaf', url: rss('https://www.telegraaf.nl/rss'), lang: 'nl' },
-    // Swedish (SV)
+    // Swedish sources (Tier 1)
     { name: 'SVT Nyheter', url: rss('https://www.svt.se/nyheter/rss.xml'), lang: 'sv' },
+    { name: 'Sveriges Radio', url: rss('https://api.sr.se/api/rss/program/83'), lang: 'sv' },
     { name: 'Dagens Nyheter', url: rss('https://www.dn.se/rss/senaste-nytt/'), lang: 'sv' },
     { name: 'Svenska Dagbladet', url: rss('https://www.svd.se/feed/articles.rss'), lang: 'sv' },
+    { name: 'Aftonbladet', url: rss('https://rss.aftonbladet.se/rss2/small/pages/sections/senastenytt/'), lang: 'sv' },
+    { name: 'Expressen', url: rss('https://feeds.expressen.se/nyheter/'), lang: 'sv' },
+    { name: 'Omni', url: rss('https://news.google.com/rss/search?q=site:omni.se+when:1d&hl=sv&gl=SE&ceid=SE:sv'), lang: 'sv' },
+    { name: 'TT Nyhetsbyrån', url: rss('https://news.google.com/rss/search?q=TT+Nyhetsbyrån+Sverige+when:1d&hl=sv&gl=SE&ceid=SE:sv'), lang: 'sv' },
+    // Nordic sources
+    { name: 'NRK', url: rss('https://www.nrk.no/toppsaker.rss'), lang: 'no' },
+    { name: 'DR Nyheder', url: rss('https://www.dr.dk/nyheder/service/feeds/senestenyt'), lang: 'da' },
+    { name: 'YLE News', url: rss('https://feeds.yle.fi/uutiset/v1/recent.rss?publisherIds=YLE_UUTISET'), lang: 'fi' },
+    // International coverage of Nordics
+    { name: 'The Local Sweden', url: rss('https://feeds.thelocal.com/rss/se') },
+    { name: 'Reuters Nordic', url: rss('https://news.google.com/rss/search?q=(Sweden+OR+Nordic+OR+Scandinavia)+when:2d&hl=en-US&gl=US&ceid=US:en') },
+    { name: 'BBC Europe', url: rss('https://feeds.bbci.co.uk/news/world/europe/rss.xml') },
   ],
+  // === NORDIC REGIONAL ===
+  nordic: [
+    { name: 'SVT Utrikes', url: rss('https://www.svt.se/nyheter/utrikes/rss.xml'), lang: 'sv' },
+    { name: 'DN Världen', url: rss('https://news.google.com/rss/search?q=site:dn.se+världen+when:2d&hl=sv&gl=SE&ceid=SE:sv'), lang: 'sv' },
+    { name: 'High North News', url: rss('https://www.highnorthnews.com/en/rss.xml') },
+    { name: 'Arctic Today', url: rss('https://www.arctictoday.com/feed/') },
+    { name: 'Barents Observer', url: rss('https://thebarentsobserver.com/en/rss.xml') },
+    { name: 'Baltic Times', url: rss('https://news.google.com/rss/search?q=site:baltictimes.com+when:3d&hl=en-US&gl=US&ceid=US:en') },
+    { name: 'Nordic News', url: rss('https://news.google.com/rss/search?q=(Finland+OR+Norway+OR+Denmark+OR+Iceland+OR+Nordic)+when:2d&hl=en-US&gl=US&ceid=US:en') },
+  ],
+  // === BALTIC SEA SECURITY ===
   middleeast: [
-    { name: 'BBC Middle East', url: rss('https://feeds.bbci.co.uk/news/world/middle_east/rss.xml') },
-    { name: 'Al Jazeera', url: { en: rss('https://www.aljazeera.com/xml/rss/all.xml'), ar: rss('https://www.aljazeera.net/aljazeerarss/a7c186be-1adb-4b11-a982-4783e765316e/4e17ecdc-8fb9-40de-a5d6-d00f72384a51') } },
-    // AlArabiya blocks cloud IPs (Cloudflare), use Google News fallback
-    { name: 'Al Arabiya', url: rss('https://news.google.com/rss/search?q=site:english.alarabiya.net+when:2d&hl=en-US&gl=US&ceid=US:en') },
-    // Arab News and Times of Israel removed — 403 from cloud IPs
-    { name: 'Guardian ME', url: rss('https://www.theguardian.com/world/middleeast/rss') },
-    { name: 'CNN World', url: rss('http://rss.cnn.com/rss/cnn_world.rss') },
-    { name: 'BBC Persian', url: rss('http://feeds.bbci.co.uk/persian/tv-and-radio-37434376/rss.xml') },
-    { name: 'Iran International', url: rss('https://news.google.com/rss/search?q=site:iranintl.com+when:2d&hl=en-US&gl=US&ceid=US:en') },
-    { name: 'Fars News', url: rss('https://news.google.com/rss/search?q=site:farsnews.ir+when:2d&hl=en-US&gl=US&ceid=US:en') },
-    { name: 'L\'Orient-Le Jour', url: rss('https://www.lorientlejour.com/rss'), lang: 'fr' },
-    { name: 'Haaretz', url: rss('https://www.haaretz.com/cmlink/1.4608793') },
-    { name: 'Arab News', url: rss('https://www.arabnews.com/cat/1/rss.xml') },
+    { name: 'Baltic Security', url: rss('https://news.google.com/rss/search?q=("Baltic+Sea"+OR+"Baltic+security"+OR+NATO+Nordic)+when:3d&hl=en-US&gl=US&ceid=US:en') },
+    { name: 'NATO News', url: rss('https://news.google.com/rss/search?q=NATO+(Sweden+OR+Finland+OR+Nordic+OR+Baltic)+when:3d&hl=en-US&gl=US&ceid=US:en') },
+    { name: 'Försvarsmakten', url: rss('https://news.google.com/rss/search?q=Försvarsmakten+OR+"Swedish+Armed+Forces"+when:7d&hl=sv&gl=SE&ceid=SE:sv'), lang: 'sv' },
+    { name: 'FOI Research', url: rss('https://news.google.com/rss/search?q=site:foi.se+when:14d&hl=sv&gl=SE&ceid=SE:sv'), lang: 'sv' },
+    { name: 'SIPRI', url: rss('https://news.google.com/rss/search?q=site:sipri.org+when:7d&hl=en-US&gl=US&ceid=US:en') },
+    { name: 'Russia Nordic', url: rss('https://news.google.com/rss/search?q=(Russia+OR+Kaliningrad)+(Sweden+OR+Finland+OR+Baltic+OR+Arctic)+when:3d&hl=en-US&gl=US&ceid=US:en') },
   ],
   tech: [
     { name: 'Hacker News', url: rss('https://hnrss.org/frontpage') },
@@ -476,18 +472,17 @@ const FULL_FEEDS: Record<string, Feed[]> = {
     { name: 'Reuters Business', url: rss('https://news.google.com/rss/search?q=site:reuters.com+business+markets&hl=en-US&gl=US&ceid=US:en') },
   ],
   gov: [
-    { name: 'White House', url: rss('https://news.google.com/rss/search?q=site:whitehouse.gov&hl=en-US&gl=US&ceid=US:en') },
-    { name: 'State Dept', url: rss('https://news.google.com/rss/search?q=site:state.gov+OR+"State+Department"&hl=en-US&gl=US&ceid=US:en') },
-    { name: 'Pentagon', url: rss('https://news.google.com/rss/search?q=site:defense.gov+OR+Pentagon&hl=en-US&gl=US&ceid=US:en') },
-    { name: 'Treasury', url: rss('https://news.google.com/rss/search?q=site:treasury.gov+OR+"Treasury+Department"&hl=en-US&gl=US&ceid=US:en') },
-    { name: 'DOJ', url: rss('https://news.google.com/rss/search?q=site:justice.gov+OR+"Justice+Department"+DOJ&hl=en-US&gl=US&ceid=US:en') },
-    { name: 'Federal Reserve', url: rss('https://www.federalreserve.gov/feeds/press_all.xml') },
-    { name: 'SEC', url: rss('https://www.sec.gov/news/pressreleases.rss') },
-    { name: 'CDC', url: rss('https://news.google.com/rss/search?q=site:cdc.gov+OR+CDC+health&hl=en-US&gl=US&ceid=US:en') },
-    { name: 'FEMA', url: rss('https://news.google.com/rss/search?q=site:fema.gov+OR+FEMA+emergency&hl=en-US&gl=US&ceid=US:en') },
-    { name: 'DHS', url: rss('https://news.google.com/rss/search?q=site:dhs.gov+OR+"Homeland+Security"&hl=en-US&gl=US&ceid=US:en') },
-    { name: 'UN News', url: railwayRss('https://news.un.org/feed/subscribe/en/news/all/rss.xml') },
-    { name: 'CISA', url: railwayRss('https://www.cisa.gov/cybersecurity-advisories/all.xml') },
+    // Swedish Government & Authorities
+    { name: 'Regeringen', url: rss('https://news.google.com/rss/search?q=site:regeringen.se+when:7d&hl=sv&gl=SE&ceid=SE:sv'), lang: 'sv' },
+    { name: 'Riksdagen', url: rss('https://news.google.com/rss/search?q=site:riksdagen.se+when:7d&hl=sv&gl=SE&ceid=SE:sv'), lang: 'sv' },
+    { name: 'MSB', url: rss('https://news.google.com/rss/search?q=MSB+Myndigheten+samhällsskydd+beredskap+when:7d&hl=sv&gl=SE&ceid=SE:sv'), lang: 'sv' },
+    { name: 'Polisen', url: rss('https://news.google.com/rss/search?q=site:polisen.se+when:3d&hl=sv&gl=SE&ceid=SE:sv'), lang: 'sv' },
+    { name: 'SÄPO', url: rss('https://news.google.com/rss/search?q=Säkerhetspolisen+SÄPO+when:14d&hl=sv&gl=SE&ceid=SE:sv'), lang: 'sv' },
+    { name: 'Riksbanken', url: rss('https://news.google.com/rss/search?q=Riksbanken+ränta+when:7d&hl=sv&gl=SE&ceid=SE:sv'), lang: 'sv' },
+    { name: 'Folkhälsomyndigheten', url: rss('https://news.google.com/rss/search?q=Folkhälsomyndigheten+when:7d&hl=sv&gl=SE&ceid=SE:sv'), lang: 'sv' },
+    { name: 'CERT-SE', url: rss('https://news.google.com/rss/search?q=CERT-SE+cybersäkerhet+when:14d&hl=sv&gl=SE&ceid=SE:sv'), lang: 'sv' },
+    { name: 'Trafikverket', url: rss('https://news.google.com/rss/search?q=Trafikverket+when:3d&hl=sv&gl=SE&ceid=SE:sv'), lang: 'sv' },
+    { name: 'EU Nordic', url: rss('https://news.google.com/rss/search?q=EU+(Sweden+OR+Nordic+OR+Scandinavia)+when:3d&hl=en-US&gl=US&ceid=US:en') },
   ],
   layoffs: [
     { name: 'Layoffs.fyi', url: rss('https://layoffs.fyi/feed/') },
@@ -495,26 +490,16 @@ const FULL_FEEDS: Record<string, Feed[]> = {
     { name: 'Layoffs News', url: rss('https://news.google.com/rss/search?q=(layoffs+OR+"job+cuts"+OR+"workforce+reduction")+when:3d&hl=en-US&gl=US&ceid=US:en') },
   ],
   thinktanks: [
-    { name: 'Foreign Policy', url: rss('https://foreignpolicy.com/feed/') },
-    { name: 'Atlantic Council', url: railwayRss('https://www.atlanticcouncil.org/feed/') },
-    { name: 'Foreign Affairs', url: rss('https://www.foreignaffairs.com/rss.xml') },
-    { name: 'CSIS', url: rss('https://news.google.com/rss/search?q=site:csis.org+when:7d&hl=en-US&gl=US&ceid=US:en') },
-    { name: 'RAND', url: rss('https://news.google.com/rss/search?q=site:rand.org+when:7d&hl=en-US&gl=US&ceid=US:en') },
-    { name: 'Brookings', url: rss('https://news.google.com/rss/search?q=site:brookings.edu+when:7d&hl=en-US&gl=US&ceid=US:en') },
-    { name: 'Carnegie', url: rss('https://news.google.com/rss/search?q=site:carnegieendowment.org+when:7d&hl=en-US&gl=US&ceid=US:en') },
-    // New verified think tank feeds
-    // War on the Rocks - Defense and national security analysis
-    { name: 'War on the Rocks', url: rss('https://warontherocks.com/feed') },
-    // AEI - American Enterprise Institute (US conservative think tank)
-    { name: 'AEI', url: rss('https://www.aei.org/feed/') },
-    // Responsible Statecraft - Foreign policy analysis (Quincy Institute)
-    { name: 'Responsible Statecraft', url: rss('https://responsiblestatecraft.org/feed/') },
-    // RUSI - Royal United Services Institute (UK defense & security)
-    { name: 'RUSI', url: rss('https://news.google.com/rss/search?q=site:rusi.org+when:3d&hl=en-US&gl=US&ceid=US:en') },
-    // FPRI - Foreign Policy Research Institute (US foreign policy)
-    { name: 'FPRI', url: rss('https://www.fpri.org/feed/') },
-    // Jamestown Foundation - Eurasia/China/Terrorism analysis
-    { name: 'Jamestown', url: rss('https://jamestown.org/feed/') },
+    // Nordic & European Think Tanks
+    { name: 'SIPRI', url: rss('https://news.google.com/rss/search?q=site:sipri.org+when:14d&hl=en-US&gl=US&ceid=US:en') },
+    { name: 'FOI', url: rss('https://news.google.com/rss/search?q=site:foi.se+when:14d&hl=sv&gl=SE&ceid=SE:sv'), lang: 'sv' },
+    { name: 'UI (Utrikespolitiska)', url: rss('https://news.google.com/rss/search?q=site:ui.se+when:14d&hl=sv&gl=SE&ceid=SE:sv'), lang: 'sv' },
+    { name: 'FIIA', url: rss('https://news.google.com/rss/search?q=site:fiia.fi+when:14d&hl=en-US&gl=US&ceid=US:en') },
+    { name: 'NUPI', url: rss('https://news.google.com/rss/search?q=site:nupi.no+when:14d&hl=en-US&gl=US&ceid=US:en') },
+    { name: 'DIIS', url: rss('https://news.google.com/rss/search?q=site:diis.dk+when:14d&hl=en-US&gl=US&ceid=US:en') },
+    { name: 'ECFR', url: rss('https://news.google.com/rss/search?q=site:ecfr.eu+when:7d&hl=en-US&gl=US&ceid=US:en') },
+    { name: 'Atlantic Council Nordic', url: rss('https://news.google.com/rss/search?q=site:atlanticcouncil.org+(Nordic+OR+Sweden+OR+Finland+OR+Baltic)+when:14d&hl=en-US&gl=US&ceid=US:en') },
+    { name: 'Bellingcat', url: rss('https://www.bellingcat.com/feed/') },
   ],
   crisis: [
     { name: 'CrisisWatch', url: rss('https://www.crisisgroup.org/rss') },
@@ -522,52 +507,29 @@ const FULL_FEEDS: Record<string, Feed[]> = {
     { name: 'WHO', url: rss('https://www.who.int/rss-feeds/news-english.xml') },
     { name: 'UNHCR', url: rss('https://news.google.com/rss/search?q=site:unhcr.org+OR+UNHCR+refugees+when:3d&hl=en-US&gl=US&ceid=US:en') },
   ],
-  regional: [
-    { name: 'Xinhua', url: rss('https://news.google.com/rss/search?q=site:xinhuanet.com+OR+Xinhua+when:1d&hl=en-US&gl=US&ceid=US:en') },
-    { name: 'TASS', url: rss('https://news.google.com/rss/search?q=site:tass.com+OR+TASS+Russia+when:1d&hl=en-US&gl=US&ceid=US:en') },
-    { name: 'Kyiv Independent', url: rss('https://news.google.com/rss/search?q=site:kyivindependent.com+when:3d&hl=en-US&gl=US&ceid=US:en') },
-    { name: 'Moscow Times', url: rss('https://www.themoscowtimes.com/rss/news') },
+  // === SWEDISH CLIMATE & WEATHER ===
+  climate: [
+    { name: 'SMHI Väder', url: rss('https://news.google.com/rss/search?q=SMHI+väder+varning+Sverige+when:3d&hl=sv&gl=SE&ceid=SE:sv'), lang: 'sv' },
+    { name: 'Klimat Sverige', url: rss('https://news.google.com/rss/search?q=(klimat+OR+klimatförändring+OR+utsläpp)+Sverige+when:7d&hl=sv&gl=SE&ceid=SE:sv'), lang: 'sv' },
+    { name: 'Naturvårdsverket', url: rss('https://news.google.com/rss/search?q=Naturvårdsverket+when:14d&hl=sv&gl=SE&ceid=SE:sv'), lang: 'sv' },
+    { name: 'Arctic Climate', url: rss('https://news.google.com/rss/search?q=(Arctic+climate+OR+"Arctic+warming"+OR+"Nordic+climate")+when:7d&hl=en-US&gl=US&ceid=US:en') },
   ],
-  africa: [
-    { name: 'Africa News', url: rss('https://news.google.com/rss/search?q=(Africa+OR+Nigeria+OR+Kenya+OR+"South+Africa"+OR+Ethiopia)+when:2d&hl=en-US&gl=US&ceid=US:en') },
-    { name: 'Sahel Crisis', url: rss('https://news.google.com/rss/search?q=(Sahel+OR+Mali+OR+Niger+OR+"Burkina+Faso"+OR+Wagner)+when:3d&hl=en-US&gl=US&ceid=US:en') },
-    { name: 'News24', url: railwayRss('https://feeds.capi24.com/v1/Search/articles/news24/Africa/rss') },
-    { name: 'BBC Africa', url: rss('https://feeds.bbci.co.uk/news/world/africa/rss.xml') },
-    { name: 'Jeune Afrique', url: rss('https://www.jeuneafrique.com/feed/'), lang: 'fr' },
-    { name: 'Africanews', url: { en: rss('https://www.africanews.com/feed/rss'), fr: rss('https://fr.africanews.com/feed/rss') } },
-    { name: 'BBC Afrique', url: rss('https://www.bbc.com/afrique/index.xml'), lang: 'fr' },
-  ],
-  latam: [
-    { name: 'Latin America', url: rss('https://news.google.com/rss/search?q=(Brazil+OR+Mexico+OR+Argentina+OR+Venezuela+OR+Colombia)+when:2d&hl=en-US&gl=US&ceid=US:en') },
-    { name: 'BBC Latin America', url: rss('https://feeds.bbci.co.uk/news/world/latin_america/rss.xml') },
-    { name: 'Reuters LatAm', url: rss('https://news.google.com/rss/search?q=site:reuters.com+(Brazil+OR+Mexico+OR+Argentina)+when:3d&hl=en-US&gl=US&ceid=US:en') },
-    { name: 'Guardian Americas', url: rss('https://www.theguardian.com/world/americas/rss') },
-    // Localized Feeds
-    { name: 'Clarín', url: rss('https://www.clarin.com/rss/lo-ultimo/'), lang: 'es' },
-    { name: 'O Globo', url: rss('https://oglobo.globo.com/rss/top_noticias/'), lang: 'pt' },
-    { name: 'Folha de S.Paulo', url: rss('https://feeds.folha.uol.com.br/emcimadahora/rss091.xml'), lang: 'pt' },
-    { name: 'El Tiempo', url: rss('https://www.eltiempo.com/rss/mundo_latinoamerica.xml'), lang: 'es' },
-    { name: 'El Universal', url: rss('https://www.eluniversal.com.mx/rss.xml'), lang: 'es' },
-    { name: 'La Silla Vacía', url: rss('https://www.lasillavacia.com/rss') },
-  ],
-  asia: [
-    { name: 'Asia News', url: rss('https://news.google.com/rss/search?q=(China+OR+Japan+OR+Korea+OR+India+OR+ASEAN)+when:2d&hl=en-US&gl=US&ceid=US:en') },
-    { name: 'BBC Asia', url: rss('https://feeds.bbci.co.uk/news/world/asia/rss.xml') },
-    { name: 'South China Morning Post', url: railwayRss('https://www.scmp.com/rss/91/feed/') },
-    { name: 'Reuters Asia', url: rss('https://news.google.com/rss/search?q=site:reuters.com+(China+OR+Japan+OR+Taiwan+OR+Korea)+when:3d&hl=en-US&gl=US&ceid=US:en') },
-    { name: 'NHK World', url: railwayRss('https://rsshub.app/nhk/news/en') },
-    { name: 'Nikkei Asia', url: rss('https://news.google.com/rss/search?q=site:asia.nikkei.com+when:3d&hl=en-US&gl=US&ceid=US:en') },
-    { name: 'Asahi Shimbun', url: rss('https://www.asahi.com/rss/asahi/newsheadlines.rdf'), lang: 'ja' },
-    { name: 'The Hindu', url: rss('https://www.thehindu.com/news/national/feeder/default.rss'), lang: 'en' },
-    { name: 'CNA', url: rss('https://www.channelnewsasia.com/api/v1/rss-outbound-feed?_format=xml') },
-    { name: 'MIIT (China)', url: railwayRss('https://rsshub.app/gov/miit/zcjd'), lang: 'zh' },
-    { name: 'MOFCOM (China)', url: railwayRss('https://rsshub.app/gov/mofcom/article/xwfb'), lang: 'zh' },
+  // === SWEDISH ECONOMY & BUSINESS ===
+  economy: [
+    { name: 'DI', url: rss('https://news.google.com/rss/search?q=site:di.se+when:1d&hl=sv&gl=SE&ceid=SE:sv'), lang: 'sv' },
+    { name: 'SvD Näringsliv', url: rss('https://news.google.com/rss/search?q=site:svd.se+näringsliv+when:2d&hl=sv&gl=SE&ceid=SE:sv'), lang: 'sv' },
+    { name: 'Breakit', url: rss('https://news.google.com/rss/search?q=site:breakit.se+when:3d&hl=sv&gl=SE&ceid=SE:sv'), lang: 'sv' },
+    { name: 'Swedish Startups', url: rss('https://news.google.com/rss/search?q=(Swedish+startup+OR+Stockholm+tech+OR+Nordic+unicorn)+when:7d&hl=en-US&gl=US&ceid=US:en') },
+    { name: 'Riksbank Policy', url: rss('https://news.google.com/rss/search?q=Riksbanken+OR+"Swedish+central+bank"+OR+SEK+when:7d&hl=en-US&gl=US&ceid=US:en') },
   ],
   energy: [
-    { name: 'Oil & Gas', url: rss('https://news.google.com/rss/search?q=(oil+price+OR+OPEC+OR+"natural+gas"+OR+pipeline+OR+LNG)+when:2d&hl=en-US&gl=US&ceid=US:en') },
-    { name: 'Nuclear Energy', url: rss('https://news.google.com/rss/search?q=("nuclear+energy"+OR+"nuclear+power"+OR+uranium+OR+IAEA)+when:3d&hl=en-US&gl=US&ceid=US:en') },
-    { name: 'Reuters Energy', url: rss('https://news.google.com/rss/search?q=site:reuters.com+(oil+OR+gas+OR+energy+OR+OPEC)+when:3d&hl=en-US&gl=US&ceid=US:en') },
-    { name: 'Mining & Resources', url: rss('https://news.google.com/rss/search?q=(lithium+OR+"rare+earth"+OR+cobalt+OR+mining)+when:3d&hl=en-US&gl=US&ceid=US:en') },
+    // Swedish & Nordic Energy
+    { name: 'Energi Sverige', url: rss('https://news.google.com/rss/search?q=(elpris+OR+elområde+OR+"Svenska+Kraftnät"+OR+energi+Sverige)+when:3d&hl=sv&gl=SE&ceid=SE:sv'), lang: 'sv' },
+    { name: 'Kärnkraft', url: rss('https://news.google.com/rss/search?q=(Ringhals+OR+Forsmark+OR+Oskarshamn+OR+kärnkraft+Sverige)+when:7d&hl=sv&gl=SE&ceid=SE:sv'), lang: 'sv' },
+    { name: 'Vindkraft', url: rss('https://news.google.com/rss/search?q=(vindkraft+OR+vindpark+OR+"förnybar+energi"+Sverige)+when:7d&hl=sv&gl=SE&ceid=SE:sv'), lang: 'sv' },
+    { name: 'Nord Pool', url: rss('https://news.google.com/rss/search?q="Nord+Pool"+OR+"Nordic+electricity"+OR+"Nordic+energy+market"+when:3d&hl=en-US&gl=US&ceid=US:en') },
+    { name: 'Nordic Energy', url: rss('https://news.google.com/rss/search?q=(Statnett+OR+Fingrid+OR+Energinet+OR+"Nordic+energy")+when:7d&hl=en-US&gl=US&ceid=US:en') },
+    { name: 'LKAB Mining', url: rss('https://news.google.com/rss/search?q=(LKAB+OR+Boliden+OR+"Swedish+mining"+OR+"rare+earth"+Sweden)+when:7d&hl=en-US&gl=US&ceid=US:en') },
   ],
 };
 
